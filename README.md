@@ -1,142 +1,91 @@
-# React + Vite
+# Sohan Dhanki: 3D Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive portfolio with a 3D study room, rotatable tech models, project case studies and a working contact form.
 
-## 3D Portfolio Website
+## Features
 
->A visually stunning, interactive 3D portfolio built with React, Vite, and Three.js. Showcases projects, skills, testimonials, and contact form with immersive 3D models and modern UI/UX.
+- 3D study room, desk scene and six drag-to-rotate tech models, with flat icons on phones and for reduced motion
+- Case studies for EcoHaul, candAIdate and NazarIQ with clickable architecture pipelines
+- Command palette on `Cmd+K` or `Ctrl+K`
+- Three themes: Obsidian, Monochrome and Light Studio
+- Education timeline, certifications and coding profiles
+- Contact form that sends through Web3Forms, with a Copy Email button
 
-## ✨ Features
+## Stack
 
-- **3D Hero Section:** Interactive 3D room model using @react-three/fiber and @react-three/drei
-- **Animated Counters:** Showcases experience, clients, projects, and retention
-- **Project Showcase:** Visually rich project cards with animations
-- **Tech Stack & Skills:** 3D and image-based tech icons
-- **Experience Timeline:** Animated work experience cards
-- **Testimonials:** Client feedback with glowing card effects
-- **Contact Form:** EmailJS-powered contact form with validation
-- **Responsive Design:** Fully responsive for desktop, tablet, and mobile
-- **Modern Animations:** GSAP-powered scroll and reveal animations
-- **Customizable Assets:** Easily swap 3D models, images, and content
+- React 19 and Vite 7, in JavaScript
+- Tailwind CSS 4
+- Three.js with React Three Fiber and drei
+- GSAP for scroll animation
+- Web3Forms for the contact form
 
-## 🚀 Demo
+## Local setup
 
-> _Add your live demo link here if deployed_
+You need Node.js 20.19 or later in the 20 series, or 22.12 or later.
 
-## 🏗️ Project Structure
-
-```
-├── public/
-│   ├── images/         # Logos, icons, textures
-│   └── models/         # 3D model .glb files
-├── src/
-│   ├── components/     # Reusable UI and 3D components
-│   ├── constants/      # Data for sections, skills, testimonials, etc.
-│   ├── sections/       # Page sections (Hero, Projects, TechStack, etc.)
-│   ├── App.jsx         # Main app layout
-│   ├── main.jsx        # Entry point
-│   └── index.css       # Tailwind and custom styles
-├── index.html          # App root
-├── package.json        # Scripts and dependencies
-├── vite.config.js      # Vite config
-├── postcss.config.js   # PostCSS config
-└── eslint.config.js    # ESLint config
+```bash
+git clone https://github.com/rookieXvoyager/3D-Portfolio.git
+cd 3D-Portfolio
+cp .env.example .env.local
+npm install
+npm run dev
 ```
 
-## 🛠️ Tech Stack
+The site runs at http://localhost:5173.
 
-- [React 19](https://react.dev/)
-- [Vite](https://vitejs.dev/)
-- [Three.js](https://threejs.org/) via [@react-three/fiber](https://docs.pmnd.rs/react-three-fiber/getting-started/introduction)
-- [@react-three/drei](https://docs.pmnd.rs/drei/introduction)
-- [GSAP](https://gsap.com/) for animations
-- [Tailwind CSS](https://tailwindcss.com/)
-- [EmailJS](https://www.emailjs.com/) for contact form
+To make the contact form send, get an access key from [Web3Forms](https://web3forms.com), add it to `.env.local`, and restart the dev server:
 
-## 📦 Installation & Setup
+```
+VITE_WEB3FORMS_ACCESS_KEY=your-key
+```
 
-1. **Clone the repository:**
-	```bash
-	git clone <your-repo-url>
-	cd 3d-portfolio
-	```
-2. **Install dependencies:**
-	```bash
-	npm install
-	# or
-	yarn install
-	```
-3. **Configure environment variables:**
-	- Copy `.env` and set your EmailJS credentials:
-	  - `VITE_APP_EMAILJS_SERVICE_ID`
-	  - `VITE_APP_EMAILJS_TEMPLATE_ID`
-	  - `VITE_APP_EMAILJS_PUBLIC_KEY`
+`.env.local` is ignored by Git. Vite puts every `VITE_` value into the public site, so never store a secret in one.
 
-4. **Run the development server:**
-	```bash
-	npm run dev
-	# or
-	yarn dev
-	```
-	The app will be available at [http://localhost:5173](http://localhost:5173) (default Vite port).
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Build the site into `dist/` |
+| `npm run preview` | Serve the built site locally |
 
-5. **Build for production:**
-	```bash
-	npm run build
-	# or
-	yarn build
-	```
+## Updating content
 
-6. **Preview production build:**
-	```bash
-	npm run preview
-	# or
-	yarn preview
-	```
+- **Text, projects, skills and links:** edit `src/constants/index.js`.
+- **Project screenshots:** put one image per project in `src/assets/projects/`, named after the project's `id`: `ecohaul`, `candaidate` or `nazariq`. PNG, JPG and WebP work. Delete the old file if the extension changes. A project with no screenshot shows its pipeline steps instead.
+- **Resume:** replace `public/Sohan_Dhanki_Resume.pdf` and keep the same file name. The file is public, so check its contact details first.
+- **3D models, images and the Draco decoder:** browsers cache `public/models/`, `public/images/` and `public/draco/` for a year. When you change a model or image, give it a new file name and update the reference, or returning visitors will keep seeing the old one. If you upgrade the decoder, rename its folder and update `src/lib/useModel.js`.
 
-## 🖼️ Customization
+## Deployment
 
-- **3D Models:** Place your `.glb` files in `public/models/` and update model paths in `src/constants/index.js`.
-- **Images & Logos:** Add to `public/images/` and reference in constants or components.
-- **Content:** Edit `src/constants/index.js` for skills, testimonials, experience, etc.
-- **Sections:** Modify or add new sections in `src/sections/`.
+Set `VITE_WEB3FORMS_ACCESS_KEY` on each host. It is read at build time, so redeploy after changing it.
 
-## 📁 Notable Files & Folders
+### Vercel
 
-- `src/App.jsx` – Main layout, imports all sections
-- `src/sections/` – Hero, Projects, TechStack, Experience, Testimonials, Contact, Footer
-- `src/components/` – NavBar, Button, GlowCard, AnimatedCounter, TitleHeader, 3D Models
-- `src/constants/index.js` – All static data and configuration
-- `public/models/` – 3D .glb files (converted with [gltfjsx](https://github.com/pmndrs/gltfjsx))
+Settings are in `vercel.json`.
 
-## 🧩 Scripts
+1. In Vercel, choose **Add New > Project** and import this repository.
+2. Add `VITE_WEB3FORMS_ACCESS_KEY` for Production and Preview.
+3. Deploy. The production site builds from `master`; other branches get preview links.
 
-- `npm run dev` – Start development server
-- `npm run build` – Build for production
-- `npm run preview` – Preview production build
-- `npm run lint` – Run ESLint
+### Render
 
-## 🤝 Contributing
+Settings are in `render.yaml`.
 
-Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
+1. In Render, choose **New > Blueprint** and connect this repository.
+2. Choose the branch to deploy. It must contain `render.yaml`.
+3. Enter `VITE_WEB3FORMS_ACCESS_KEY` when asked, then choose **Deploy Blueprint**.
 
-## 📄 License
+### Check a new deployment
 
-This project is licensed under the MIT License.
+- The page and all 3D models load.
+- A made-up address such as `/test` opens the portfolio.
+- The resume opens.
+- The contact form delivers a message.
 
-## 🙏 Credits
+### Azure (until cutover)
 
-- 3D models generated/converted using [gltfjsx](https://github.com/pmndrs/gltfjsx)
-- Some models and icons from [Sketchfab](https://sketchfab.com/) and [public domain sources]
-- Inspired by modern developer portfolios and 3D web design trends
+Pushes to `master` still deploy to Azure Static Web Apps. Once Vercel and Render are verified, delete `.github/workflows/azure-static-web-apps-gray-meadow-04ee71c10.yml`.
 
-## 📬 Contact
+## Credits
 
-For questions, feedback, or collaboration, please use the contact form on the website or reach out via [LinkedIn](https://www.linkedin.com/).
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+3D model components were generated with [gltfjsx](https://github.com/pmndrs/gltfjsx).

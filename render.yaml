@@ -1,0 +1,29 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    runtime: static
+    name: 3d-portfolio
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /models/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /images/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /draco/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      # Built files, including project screenshots. Their names change with their content.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    envVars:
+      # Render asks for the value when the Blueprint is created
+      - key: VITE_WEB3FORMS_ACCESS_KEY
+        sync: false

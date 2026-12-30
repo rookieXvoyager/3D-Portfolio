@@ -100,11 +100,7 @@ section {
 @layer utilities {
   .flex-center {
     @apply flex justify-center items-center;
-  }
-  .flex-col-center {
-    @apply flex flex-col justify-center items-center;
-  }
-}
+  }}
 
 @layer components {
   .padding-x {
@@ -119,25 +115,9 @@ section {
     @apply px-5 md:px-10 md:mt-40 mt-20;
   }
 
-  .mt-responsive {
-    @apply xl:mt-20 md:mt-0 mt-40;
-  }
-
   /* General Grids */
-  .grid-base {
-    @apply grid grid-cols-1;
-  }
-
-  .grid-2-cols {
-    @apply grid grid-cols-1 md:grid-cols-2 gap-6;
-  }
-
   .grid-3-cols {
     @apply grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6;
-  }
-
-  .grid-3-cols-md-tight {
-    @apply grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-0;
   }
 
   .grid-4-cols {
