@@ -4,9 +4,20 @@ import emailjs from "@emailjs/browser";
 import TitleHeader from "../components/TitleHeader";
 import ContactExperience from "../components/Models/Contact/ContactExperience";
 
+const CONTACT_EMAIL = "sohandhanki7730@gmail.com";
+
+const emailConfig = {
+  serviceId: import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
+  templateId: import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
+  publicKey: import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY,
+};
+const isEmailConfigured = Object.values(emailConfig).every(Boolean);
+
 const Contact = () => {
   const formRef = useRef(null);
-  const [loading, setLoading] = useState(false);
+  // idle | loading | success | error | unconfigured
+  const [status, setStatus] = useState("idle");
+  const loading = status === "loading";
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -16,26 +27,34 @@ const Contact = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
+    if (!loading) setStatus("idle");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true); // Show loading state
+    if (loading) return;
+
+    if (!isEmailConfigured) {
+      console.error("EmailJS is not configured: set the VITE_APP_EMAILJS_* variables.");
+      setStatus("unconfigured");
+      return;
+    }
+
+    setStatus("loading");
 
     try {
       await emailjs.sendForm(
-        import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
+        emailConfig.serviceId,
+        emailConfig.templateId,
         formRef.current,
-        import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
+        emailConfig.publicKey
       );
 
-      // Reset form and stop loading
       setForm({ name: "", email: "", message: "" });
+      setStatus("success");
     } catch (error) {
-      console.error("EmailJS Error:", error); // Optional: show toast
-    } finally {
-      setLoading(false); // Always stop loading, even on error
+      console.error("EmailJS Error:", error);
+      setStatus("error");
     }
   };
 
@@ -93,7 +112,7 @@ const Contact = () => {
                   />
                 </div>
 
-                <button type="submit">
+                <button type="submit" disabled={loading} className="disabled:opacity-60 disabled:pointer-events-none">
                   <div className="cta-button group">
                     <div className="bg-circle" />
                     <p className="text">
@@ -104,6 +123,27 @@ const Contact = () => {
                     </div>
                   </div>
                 </button>
+
+                <div aria-live="polite">
+                  {loading && (
+                    <p className="form-status border-blue-50 text-white-50">
+                      Sending your message...
+                    </p>
+                  )}
+                  {status === "success" && (
+                    <p className="form-status border-emerald-500 text-emerald-300">
+                      Thanks! Your message was sent. I’ll get back to you soon.
+                    </p>
+                  )}
+                  {(status === "error" || status === "unconfigured") && (
+                    <p className="form-status border-red-500 text-red-300">
+                      {status === "error"
+                        ? "Your message couldn’t be sent. Please try again, or email me at "
+                        : "The contact form isn’t available right now. Please email me at "}
+                      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+                    </p>
+                  )}
+                </div>
               </form>
             </div>
           </div>

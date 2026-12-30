@@ -1,5 +1,3 @@
-import * as THREE from "three";
-
 const HeroLights = () => (
   <>
     {/* lamp's light */}
@@ -26,12 +24,14 @@ const HeroLights = () => (
       intensity={60}
       color="#9d4edd"
     />
-    {/* area light for soft moody fill */}
-    <primitive
-      object={new THREE.RectAreaLight("#a259ff", 8, 3, 2)}
-      position={[1, 3, 4]}
-      rotation={[-Math.PI / 4, Math.PI / 4, 0]}
-      intensity={15}
+    {/* wide, soft purple fill. A spotlight rather than a RectAreaLight, whose
+        lookup tables would add about 100 kB (gzipped) to the bundle */}
+    <spotLight
+      position={[1, 5, 7]}
+      angle={1}
+      penumbra={1}
+      intensity={140}
+      color="#a259ff"
     />
     {/* subtle point light for atmospheric tone */}
     <pointLight position={[0, 1, 0]} intensity={10} color="#7209b7" />

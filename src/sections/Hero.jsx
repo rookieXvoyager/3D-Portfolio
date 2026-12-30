@@ -38,7 +38,7 @@ const Hero = () => {
 
         <div className="hero-layout">
             {/* {left : herocontent} */
-                <header className='flex flex-col justify-center w-full md:px-20 px-5'>
+                <header className='flex flex-col justify-center w-full min-w-0'>
                     <div className='flex flex-col gap-7'>
                         <div className="hero-text">
                             <h1>Shaping     
@@ -57,11 +57,11 @@ const Hero = () => {
                             </h1>
                             <h1>into Real Projects</h1>
                             <h1>that Deliver Results</h1>
-                            <p className='text-white-50 md:text-xl relative z-10 pointer-events-none'>
+                            <p className='text-white-50 text-base md:text-xl max-w-xl my-4 relative z-10 pointer-events-none'>
                                 Hey there! I'm Sohan, a developer based in India with an intent to revolutionize 
                             </p>
                                 <Button  className="md:w-80 md:h-16 w-60 h-12"
-                                id="button"
+                                href="#work"
                                 text="See my work"/>
 
 
@@ -70,7 +70,7 @@ const Hero = () => {
                 </header>
             }
             {/* {right content- 3d model} */}
-            <figure>
+            <figure className="min-w-0">
                 <div className="hero-3d-layout">
                     <HeroExperience/>
                 </div>

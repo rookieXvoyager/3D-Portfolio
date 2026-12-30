@@ -19,6 +19,18 @@ section {
   width: 100%;
 }
 
+/* keep in-page links clear of the fixed navbar */
+[id] {
+  scroll-margin-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+}
+
 @theme {
   --font-sans: "Mona Sans", sans-serif;
   --color-white-50: #d9ecff;
@@ -81,11 +93,11 @@ section {
   }
 
   .hero-layout {
-    @apply relative z-10 xl:mt-20 mt-32 md:h-dvh h-[80vh] flex xl:items-center items-start justify-center;
+    @apply relative z-10 grid grid-cols-1 xl:grid-cols-2 gap-10 items-center px-5 md:px-20 pt-32 pb-10 xl:min-h-dvh;
   }
 
   .hero-text {
-    @apply flex flex-col justify-center md:text-[60px] text-[30px] font-semibold relative z-10 pointer-events-none;
+    @apply flex flex-col justify-center md:text-[60px] xl:text-[52px] 2xl:text-[60px] text-[30px] font-semibold relative z-10 pointer-events-none;
     img {
       @apply size-8 md:size-10 object-contain;
     }
@@ -99,7 +111,12 @@ section {
   }
 
   .hero-3d-layout {
-    @apply xl:w-[70%] w-full h-full min-h-[50vh] absolute xl:-top-20 top-24 xl:-right-20 right-0;
+    @apply relative w-full h-[45vh] min-h-[300px] max-h-[640px] xl:h-[70vh] overflow-hidden;
+
+    /* OrbitControls sets touch-action: none, which would block page scrolling */
+    & * {
+      touch-action: pan-y !important;
+    }
   }
 
   .navbar {
@@ -142,7 +159,7 @@ section {
     }
 
     .contact-btn {
-      @apply flex;
+      @apply hidden lg:flex;
 
       .inner {
         @apply px-5 py-2 rounded-lg bg-white text-black group-hover:bg-black-50 transition-colors duration-300;
@@ -151,6 +168,26 @@ section {
           @apply group-hover:text-white transition-colors duration-300;
         }
       }
+    }
+  }
+
+  .menu-toggle {
+    @apply lg:hidden flex flex-col justify-center items-center gap-1.5 size-10 -mr-2 cursor-pointer;
+
+    span {
+      @apply block w-6 h-0.5 rounded-full bg-white transition-all duration-300;
+    }
+  }
+
+  nav.mobile {
+    @apply lg:hidden pt-4;
+
+    li {
+      @apply border-t border-black-50;
+    }
+
+    a {
+      @apply block py-4 text-lg text-white-50 hover:text-white transition-colors duration-300;
     }
   }
 
@@ -203,7 +240,7 @@ section {
   }
 
   .cta-wrapper {
-    @apply relative z-20 cursor-pointer;
+    @apply relative z-20 cursor-pointer pointer-events-auto;
   }
 
   .cta-button {
@@ -216,7 +253,7 @@ section {
     }
 
     .text {
-      @apply uppercase md:text-lg text-black transition-all duration-500
+      @apply uppercase text-base md:text-lg text-black transition-all duration-500
         group-hover:text-white-50 group-hover:-translate-x-5 xl:translate-x-0 -translate-x-5;
     }
 
@@ -286,6 +323,14 @@ section {
     input,
     textarea {
       @apply w-full px-4 py-4 md:text-base text-sm placeholder:text-blue-50 bg-blue-100 rounded-md;
+    }
+
+    .form-status {
+      @apply border-l-2 pl-4 text-sm md:text-base break-words;
+
+      a {
+        @apply inline w-auto p-0 bg-transparent text-inherit underline;
+      }
     }
 
     a {

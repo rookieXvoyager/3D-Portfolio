@@ -1,43 +1,41 @@
+import { Suspense } from "react";
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { useMediaQuery } from "react-responsive";
 
 import { Room } from "./Room";
 import HeroLights from "./HeroLights";
-// import Particles from "./Particles";
-import { Suspense } from "react";
+import FitCamera from "./FitCamera";
 
-const HeroExperience = () => {
-  const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
-  const isTablet = useMediaQuery({ query: "(max-width: 1024px)" });
+// How far the room can be turned, in radians. FitCamera frames for these limits,
+// so the desk stays inside the canvas at every angle.
+const POLAR = Math.PI / 2.2;
+const POLAR_RANGE = [Math.PI / 2.6, Math.PI / 2.05];
+const AZIMUTH_RANGE = [-Math.PI / 9, Math.PI / 9];
 
-  return (
-    <Canvas camera={{ position: [0, 0, 15], fov: 45 }}>
-      {/* deep blue ambient */}
-      <ambientLight intensity={0.2} color="#1a1a40" />
-      {/* Configure OrbitControls to disable panning and control zoom based on device type */}
-      <OrbitControls
-        enablePan={false} // Prevents panning of the scene
-        enableZoom={!isTablet} // Disables zoom on tablets
-        maxDistance={20} // Maximum distance for zooming out
-        minDistance={5} // Minimum distance for zooming in
-        minPolarAngle={Math.PI / 5} // Minimum angle for vertical rotation
-        maxPolarAngle={Math.PI / 2} // Maximum angle for vertical rotation
-      />
+const HeroExperience = () => (
+  <Canvas camera={{ position: [0, 0, 15], fov: 35 }}>
+    {/* deep blue ambient */}
+    <ambientLight intensity={0.2} color="#1a1a40" />
+    {/* rotate only: zoom and pan are off so the page keeps scrolling normally */}
+    <OrbitControls
+      makeDefault
+      enablePan={false}
+      enableZoom={false}
+      minPolarAngle={POLAR_RANGE[0]}
+      maxPolarAngle={POLAR_RANGE[1]}
+      minAzimuthAngle={AZIMUTH_RANGE[0]}
+      maxAzimuthAngle={AZIMUTH_RANGE[1]}
+    />
 
-      <Suspense fallback={null}>
-        <HeroLights />
-        {/* <Particles count={100} /> */}
-        <group
-          scale={isMobile ? 0.7 : 1}
-          position={[0, -3.5, 0]}
-          rotation={[0, -Math.PI / 4, 0]}
-        >
+    <Suspense fallback={null}>
+      <HeroLights />
+      <FitCamera polar={POLAR} polarRange={POLAR_RANGE} azimuthRange={AZIMUTH_RANGE}>
+        <group position={[0, -3.5, 0]} rotation={[0, -Math.PI / 4, 0]}>
           <Room />
         </group>
-      </Suspense>
-    </Canvas>
-  );
-};
+      </FitCamera>
+    </Suspense>
+  </Canvas>
+);
 
 export default HeroExperience;
