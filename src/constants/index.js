@@ -3,6 +3,7 @@ const profile = {
   role: "Full-Stack & AI Software Engineer",
   location: "Hyderabad, India",
   email: "sohandhanki7730@gmail.com",
+  resumeUrl: "/Sohan_Dhanki_Resume.pdf",
 };
 
 const navLinks = [
@@ -54,7 +55,8 @@ const focusAreas = [
   },
 ];
 
-// Shown as 3D models, with `icon` as the flat fallback
+// Shown as 3D models, with `icon` as the flat fallback. `inkColored` ones are a
+// single color that follows the theme's text color.
 const technologies = [
   {
     name: "React",
@@ -85,7 +87,7 @@ const technologies = [
     icon: "/images/logos/three.png",
     modelPath: "/models/three.js-transformed.glb",
     rotation: [0, 0, 0],
-    color: "white",
+    inkColored: true,
   },
   {
     name: "Git",
@@ -95,9 +97,9 @@ const technologies = [
   },
 ];
 
-// The rest of the stack, listed under the 3D cards
+// The full skill list from the resume, shown under the 3D cards
 const skillGroups = [
-  { name: "Languages", skills: ["TypeScript", "JavaScript"] },
+  { name: "Languages", skills: ["Java", "Python", "TypeScript", "JavaScript"] },
   {
     name: "Web & APIs",
     skills: ["Next.js", "FastAPI", "Express.js", "WebSockets", "Vite", "Tailwind CSS"],
@@ -209,7 +211,32 @@ const projects = [
       "A full-stack platform pairing Next.js and PostgreSQL with a FastAPI + TensorFlow microservice for real-time waste classification, role-based analytics, and gamified recycling rewards.",
     overview:
       "EcoHaul is a full-stack sustainable waste management platform that classifies uploaded waste images into Biodegradable, Recyclable, or Hazardous categories in real time. It connects a Next.js App Router frontend and Prisma/PostgreSQL data layer to a standalone Dockerized FastAPI and TensorFlow (MobileNetV2) inference service. Each classification runs inside an atomic database transaction to log history, calculate points and badges, and trigger asynchronous simulated transaction verification with automatic retry queues—all secured by 3-role RBAC (user, recycler, admin) and visualized through interactive analytics dashboards.",
-    flow: ["Next.js App Router", "FastAPI + TensorFlow", "Prisma + PostgreSQL", "Recharts dashboards"],
+    pipeline: [
+      {
+        label: "Next.js App Router & 3-Role RBAC",
+        role: "Serves the interface and API routes. Global middleware checks each request before it reaches a user, recycler or admin view.",
+        stack: "Next.js, TypeScript, HS256 JWT in HttpOnly cookies, bcrypt",
+        tradeoff: "One central check is harder to bypass than guards on each page, but all the role rules then depend on that single layer.",
+      },
+      {
+        label: "FastAPI + TensorFlow (MobileNetV2)",
+        role: "Resizes each upload to 224×224 RGB and classifies it as Biodegradable, Recyclable or Hazardous.",
+        stack: "FastAPI, TensorFlow, MobileNetV2, Docker",
+        tradeoff: "A separate service keeps the model's dependencies out of the web app, at the cost of a network hop. MobileNetV2 favors light, fast inference over the accuracy a larger model could reach.",
+      },
+      {
+        label: "Prisma + PostgreSQL (Atomic Txns & Retry Queue)",
+        role: "Saves each classification with its points and badges in one transaction, then tracks simulated verification through a retry queue.",
+        stack: "PostgreSQL, Prisma ORM, Neon pooling, exponential backoff",
+        tradeoff: "Atomic writes stop history and rewards from disagreeing. Queued verification keeps uploads quick, but its status arrives a little later.",
+      },
+      {
+        label: "Recharts Analytics",
+        role: "Turns stored classifications into dashboards for each role and moderation views for admins.",
+        stack: "Recharts, Next.js",
+        tradeoff: "Charting the app's own data avoids a separate analytics store, but large reports would share the same database.",
+      },
+    ],
     highlights: [
       {
         title: "AI Image Classification",
@@ -241,7 +268,38 @@ const projects = [
       "candAIdate simulates a complete technical hiring loop—from resume parsing and MCQs to live coding, voice interviewing, and weighted performance analytics. Built with React, FastAPI, and Cloud Firestore, it pairs a 5-agent LLM pipeline and resilient provider fallbacks with a self-hosted Dockerized Judge0 CE sandbox to deliver verifiable, resumable mock interviews.",
     overview:
       "Most interview prep tools isolate algorithms, quizzes, and conversational practice into disconnected silos. candAIdate (candaidate.app) unifies the full engineering interview lifecycle into a single, 6-stage resumable platform backed by Cloud Firestore, Firebase JWT authentication, and multi-provider OAuth. Instead of relying on a monolithic prompt, the backend orchestrates a 5-agent LLM pipeline—parser, JD generator, assessor, live interviewer, and coach—driven by versioned YAML prompts separated from application code. Probabilistic AI reasoning is strictly bounded by deterministic controls: automated retries across a Gemini → Groq → rule-based fallback chain, server-enforced turn limits over WebSockets, sandboxed code grading against hidden test cases, and weighted multi-round scoring.",
-    flow: ["Resume & JD parsing", "Profile review", "Adaptive MCQs", "Live coding", "Voice interview", "Analytics"],
+    pipeline: [
+      {
+        label: "React + WebSocket Voice UI",
+        role: "Guides the candidate through six stages and keeps a WebSocket open for the voice round, using the browser's own speech-to-text and text-to-speech.",
+        stack: "React, WebSockets, browser STT/TTS",
+        tradeoff: "Browser speech needs no separate audio service, but its quality varies by browser. The server enforces progression, so the client can't skip ahead.",
+      },
+      {
+        label: "5-Agent YAML Orchestrator",
+        role: "Splits the work between a parser, JD generator, assessor, live interviewer and coach, each driven by its own versioned prompt.",
+        stack: "FastAPI, Python, versioned YAML prompts",
+        tradeoff: "Narrow agents are easier to test and change than one large prompt, but each hand-off between them needs a well-defined format.",
+      },
+      {
+        label: "Gemini → Groq → Rule-Based Fallback",
+        role: "Retries a failed model call, then moves from Gemini to Groq and finally to rule-based logic.",
+        stack: "Gemini, Groq, rule-based logic",
+        tradeoff: "An interview can continue through a provider outage, but rule-based answers are less nuanced than a model's.",
+      },
+      {
+        label: "Dockerized Judge0 CE Sandbox",
+        role: "Runs submitted code in 5 languages against hidden test suites, isolated from the main backend.",
+        stack: "Judge0 CE, Docker",
+        tradeoff: "Self-hosting gives full control over isolation and limits, but adds a service to patch and monitor.",
+      },
+      {
+        label: "Firestore & Weighted Scoring (25/35/40)",
+        role: "Saves progress so a session can resume, then combines 25% MCQ, 35% coding and 40% voice into the final score.",
+        stack: "Cloud Firestore, Firebase Auth, Recharts",
+        tradeoff: "Fixed weights make scores repeatable and easy to explain, but less flexible than letting a model judge the whole interview.",
+      },
+    ],
     highlights: [
       {
         title: "6-Stage Resumable Pipeline",
@@ -276,7 +334,32 @@ const projects = [
       "NazarIQ automates urban safety monitoring by ingesting public news streams through a Python zero-shot NLP and spaCy NER pipeline. Extracted hazard signals feed a deterministic risk-scoring algorithm behind a TypeScript Express API, powering a responsive React and Vite dashboard for geographical monitoring, trend analytics, and incident auditing.",
     overview:
       "Urban hazards—from localized flooding and infrastructure failures to traffic disruptions and public safety events—break across fragmented news feeds long before they are consolidated for civic monitoring. NazarIQ automates end-to-end hazard intelligence by converting raw, unstructured news streams into prioritized, actionable incident records. An automated Python ingestion pipeline processes 1,000+ public news streams daily, applying zero-shot text classification to identify hazard categories without static pre-labeled datasets and spaCy NER to extract geographic locations and entities, feeding a TypeScript Express deterministic risk-scoring engine and React + Vite monitoring dashboard.",
-    flow: ["Public news streams", "Zero-shot classification", "spaCy NER", "Express risk scoring", "React dashboard"],
+    pipeline: [
+      {
+        label: "Python News Ingestion (1,000+ streams/day)",
+        role: "Collects public news streams and passes their raw text to the NLP stage.",
+        stack: "Python",
+        tradeoff: "Public news covers many kinds of hazard without dedicated sensors, but reports can be late, repeated or vague.",
+      },
+      {
+        label: "Zero-Shot NLP + spaCy NER",
+        role: "Tags each story with a hazard category and extracts the places and entities it mentions.",
+        stack: "Zero-shot classification, spaCy NER, Python",
+        tradeoff: "Zero-shot tagging needs no labeled dataset and accepts new categories easily, but a model trained on known hazards could be more accurate.",
+      },
+      {
+        label: "TypeScript Express Deterministic Risk Engine",
+        role: "Turns the extracted signals into repeatable severity scores and triggers alerts.",
+        stack: "TypeScript, Express.js",
+        tradeoff: "Fixed rules can be audited and explained, but have to be tuned by hand as hazards change.",
+      },
+      {
+        label: "React + Vite Auditing Dashboard",
+        role: "Shows incidents, regional tracking and emerging trends for review.",
+        stack: "React, Vite",
+        tradeoff: "A client-side dashboard responds quickly to the user, but relies on the API for fresh data.",
+      },
+    ],
     highlights: [
       {
         title: "Automated News Ingestion & NLP Pipeline",

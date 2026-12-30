@@ -9,7 +9,7 @@ const FULL_TURN = Math.PI * 2;
 
 // Copies the model with its own materials, so they can be tuned for plain lights
 // (metal is black without an environment map) and disposed with the component.
-const prepareModel = (scene, { color, colorMesh }) => {
+const prepareModel = (scene) => {
   const object = scene.clone();
   const materials = [];
 
@@ -17,7 +17,6 @@ const prepareModel = (scene, { color, colorMesh }) => {
     if (!child.isMesh) return;
     child.material = child.material.clone();
     child.material.metalness = Math.min(child.material.metalness ?? 0, 0.2);
-    if (color && (!colorMesh || child.name === colorMesh)) child.material.color.set(color);
     materials.push(child.material);
   });
 
@@ -27,14 +26,18 @@ const prepareModel = (scene, { color, colorMesh }) => {
   return { object, materials, offset: center.negate(), extent: Math.max(size.x, size.y, size.z) };
 };
 
-const TechModel = ({ tech, slot, index, drag, onReady }) => {
+const TechModel = ({ tech, slot, index, drag, ink, still, onReady }) => {
   const { scene } = useModel(tech.modelPath);
   const spinRef = useRef(null);
   const drawnRef = useRef(false);
   const { object, materials, offset, extent } = useMemo(
-    () => prepareModel(scene, tech),
-    [scene, tech]
+    () => prepareModel(scene),
+    [scene]
   );
+
+  useEffect(() => {
+    if (tech.inkColored) materials.forEach((material) => material.color.set(ink));
+  }, [materials, tech.inkColored, ink]);
 
   useEffect(() => () => materials.forEach((material) => material.dispose()), [materials]);
 
@@ -45,14 +48,30 @@ const TechModel = ({ tech, slot, index, drag, onReady }) => {
       onReady(tech.name);
     }
 
+    // coast after release, then ease back to the nearest front-facing angle
     const turn = drag.current[index];
-    // once released, settle on the nearest front-facing angle
-    if (!turn.active) turn.target = Math.round(turn.target / FULL_TURN) * FULL_TURN;
-    turn.angle = MathUtils.damp(turn.angle, turn.target, 6, delta);
+    const step = Math.min(delta, 0.05);
+    if (!turn.active) {
+      turn.yaw += turn.speed * step;
+      turn.speed = MathUtils.damp(turn.speed, 0, 2, step);
+      if (Math.abs(turn.speed) < 0.4) {
+        const front = Math.round(turn.yaw / FULL_TURN) * FULL_TURN;
+        turn.yaw = MathUtils.damp(turn.yaw, front, 1.5, step);
+        turn.pitch = MathUtils.damp(turn.pitch, 0, 1.5, step);
+      }
+    }
+    turn.shownYaw = MathUtils.damp(turn.shownYaw, turn.yaw, 14, step);
+    turn.shownPitch = MathUtils.damp(turn.shownPitch, turn.pitch, 14, step);
 
+    // idle motion, paused while the model is being turned by hand
     const time = clock.elapsedTime + index;
-    spinRef.current.rotation.y = turn.angle + Math.sin(time * 0.8) * 0.4;
-    spinRef.current.position.y = Math.sin(time * 1.2) * extent * 0.04;
+    turn.idle = MathUtils.damp(turn.idle, still || turn.active ? 0 : 1, 4, step);
+    spinRef.current.rotation.set(
+      0.18 + turn.shownPitch,
+      turn.shownYaw + Math.sin(time * 0.8) * 0.55 * turn.idle,
+      0
+    );
+    spinRef.current.position.y = Math.sin(time * 1.2) * extent * 0.03 * turn.idle;
   });
 
   return (
@@ -72,6 +91,19 @@ const TechModels = ({ technologies, slotRefs, onError, ...props }) => {
   const canvas = useThree((state) => state.gl.domElement);
   const size = useThree((state) => state.size);
   const [slots, setSlots] = useState(null);
+
+  // the browser can take the GPU away; show the flat icons until it is back
+  useEffect(() => {
+    const names = technologies.map(({ name }) => name);
+    const handleLost = () => names.forEach(onError);
+    const handleRestored = () => names.forEach(props.onReady);
+    canvas.addEventListener("webglcontextlost", handleLost);
+    canvas.addEventListener("webglcontextrestored", handleRestored);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", handleLost);
+      canvas.removeEventListener("webglcontextrestored", handleRestored);
+    };
+  }, [canvas, technologies, onError, props.onReady]);
 
   useLayoutEffect(() => {
     const area = canvas.getBoundingClientRect();
@@ -100,11 +132,12 @@ const TechModels = ({ technologies, slotRefs, onError, ...props }) => {
   ));
 };
 
-const TechScene = (props) => (
+// `onLight` lowers the lighting so pale models keep their contrast on white cards
+const TechScene = ({ onLight, ...props }) => (
   <SceneCanvas orthographic camera={{ position: [0, 0, 500], zoom: 1, near: 1, far: 1000 }}>
-    <ambientLight intensity={0.8} />
-    <directionalLight position={[300, 400, 500]} intensity={2} />
-    <directionalLight position={[-400, 100, 300]} intensity={1} color="#a9c8ff" />
+    <ambientLight intensity={onLight ? 0.3 : 0.8} />
+    <directionalLight position={[300, 400, 500]} intensity={onLight ? 1.3 : 2} />
+    <directionalLight position={[-400, 100, 300]} intensity={onLight ? 0.3 : 1} color="#a9c8ff" />
     <TechModels {...props} />
   </SceneCanvas>
 );

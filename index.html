@@ -7,6 +7,19 @@
     <title>Sohan Dhanki | Full-Stack &amp; AI Software Engineer</title>
     <meta name="description" content="Portfolio of Sohan Dhanki, a full-stack and AI software engineer in Hyderabad, India, building multi-agent LLM systems, web platforms and ML microservices." />
     <meta name="theme-color" content="#070A14" />
+    <script>
+      // apply the saved theme before the first paint (see src/lib/theme.js)
+      (function () {
+        var canvas = { obsidian: "#070A14", monochrome: "#000000", light: "#F8FAFC" };
+        var theme;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch (e) {}
+        if (!Object.hasOwn(canvas, theme)) theme = "obsidian";
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = canvas[theme];
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

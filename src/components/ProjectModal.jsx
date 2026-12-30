@@ -1,23 +1,11 @@
-import { useEffect, useRef } from "react";
+import useModalDialog from "../hooks/useModalDialog";
+import PipelineDiagram from "./PipelineDiagram";
 import ProjectLinks from "./ProjectLinks";
 
 // Case study in a native modal <dialog>: the browser handles Escape, keeps focus
 // inside, and returns focus to the button that opened it.
 const ProjectModal = ({ project, onClose }) => {
-  const dialogRef = useRef(null);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const scrollbarWidth = window.innerWidth - root.clientWidth;
-    dialogRef.current.showModal();
-    root.style.overflow = "hidden";
-    root.style.paddingRight = `${scrollbarWidth}px`;
-    return () => {
-      root.style.overflow = "";
-      root.style.paddingRight = "";
-    };
-  }, []);
-
+  const dialogRef = useModalDialog();
   const close = () => dialogRef.current.close();
 
   return (
@@ -35,7 +23,7 @@ const ProjectModal = ({ project, onClose }) => {
             <h2 id="project-modal-title" className="text-2xl md:text-3xl font-bold">
               {project.title}
             </h2>
-            <p className="mt-1 text-blue-50">
+            <p className="mt-1 text-muted">
               {project.tagline} · {project.period}
             </p>
           </div>
@@ -51,14 +39,8 @@ const ProjectModal = ({ project, onClose }) => {
 
         <section>
           <h3>Architecture</h3>
-          <ol className="flex flex-wrap items-center gap-2 text-sm">
-            {project.flow.map((step, index) => (
-              <li key={step} className="flex items-center gap-2">
-                {index > 0 && <span className="text-blue-50" aria-hidden="true">→</span>}
-                <span className="rounded-md border border-blue-100 bg-black-50 px-3 py-1.5">{step}</span>
-              </li>
-            ))}
-          </ol>
+          <p className="mb-4">Select a stage to see what it does and why.</p>
+          <PipelineDiagram stages={project.pipeline} />
         </section>
 
         <section>
@@ -66,7 +48,7 @@ const ProjectModal = ({ project, onClose }) => {
           <ul className="list-disc ms-5 space-y-3">
             {project.highlights.map(({ title, text }) => (
               <li key={title}>
-                <strong className="text-white">{title}:</strong> {text}
+                <strong className="text-ink">{title}:</strong> {text}
               </li>
             ))}
           </ul>

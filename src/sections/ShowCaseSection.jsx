@@ -1,13 +1,11 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { gsap, useGSAP } from "../lib/gsap";
 import { projects } from "../constants";
 import ProjectPreview from "../components/ProjectPreview";
 import ProjectLinks from "../components/ProjectLinks";
-import ProjectModal from "../components/ProjectModal";
 
-const ShowCaseSection = () => {
+const ShowCaseSection = ({ onOpenProject }) => {
   const sectionRef = useRef(null);
-  const [activeProject, setActiveProject] = useState(null);
 
   useGSAP(
     () => {
@@ -30,15 +28,15 @@ const ShowCaseSection = () => {
         {projects.map((project) => (
           <article
             key={project.id}
-            className={`project-card card-border ${project.featured ? "featured" : ""}`}
+            className={`project-card card-border spotlight ${project.featured ? "featured" : ""}`}
           >
             <ProjectPreview project={project} />
             <div className="project-content">
-              <p className="text-sm text-blue-50">{project.period}</p>
+              <p className="text-sm text-muted">{project.period}</p>
               <h3>
-                {project.title} <span className="font-normal text-white-50">— {project.tagline}</span>
+                {project.title} <span className="font-normal text-soft">— {project.tagline}</span>
               </h3>
-              <p className="text-white-50">{project.summary}</p>
+              <p className="text-soft">{project.summary}</p>
               <ul className="flex flex-wrap gap-2">
                 {project.tags.map((tag) => (
                   <li key={tag} className="tag">{tag}</li>
@@ -47,9 +45,9 @@ const ShowCaseSection = () => {
               <div className="mt-auto pt-2 flex flex-wrap gap-3">
                 <button
                   type="button"
-                  className="project-details"
+                  className="project-details btn btn-primary"
                   aria-haspopup="dialog"
-                  onClick={() => setActiveProject(project)}
+                  onClick={() => onOpenProject(project)}
                 >
                   View Details / Architecture
                   <span className="sr-only"> for {project.title}</span>
@@ -60,10 +58,6 @@ const ShowCaseSection = () => {
           </article>
         ))}
       </div>
-
-      {activeProject && (
-        <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
-      )}
     </section>
   );
 };

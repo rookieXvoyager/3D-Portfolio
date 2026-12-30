@@ -3,25 +3,40 @@ import { gsap, useGSAP } from "../lib/gsap";
 import TitleHeader from "../components/TitleHeader";
 import SceneBoundary from "../components/SceneBoundary";
 import useInView from "../hooks/useInView";
-import usePlainVisuals from "../hooks/usePlainVisuals";
+import { useReducedMotion, useSmallScreen } from "../hooks/useVisualPreferences";
 import { skillGroups, technologies } from "../constants";
 
 const TechScene = lazy(() => import("../components/Models/TechLogos/TechScene"));
 
-const TechStack = () => {
+const DRAG_SPEED = 0.012; // radians per pixel
+const MAX_PITCH = 0.9;
+const restingTurn = {
+  active: false,
+  yaw: 0,
+  pitch: 0,
+  speed: 0,
+  shownYaw: 0,
+  shownPitch: 0,
+  idle: 0,
+};
+
+const TechStack = ({ theme }) => {
   const sectionRef = useRef(null);
-  const plainVisuals = usePlainVisuals();
+  const smallScreen = useSmallScreen();
+  const reducedMotion = useReducedMotion();
+  // with reduced motion the models are opt-in, and hold still until dragged
+  const [optedIn, setOptedIn] = useState(false);
   // the models are only downloaded once the visitor gets close to them
   const [gridRef, isNear] = useInView({ rootMargin: "600px", once: true });
   const [slotRefs] = useState(() => technologies.map(() => createRef()));
-  const dragRef = useRef(technologies.map(() => ({ active: false, target: 0, angle: 0 })));
+  const dragRef = useRef(technologies.map(() => ({ ...restingTurn })));
 
   // each card shows its flat icon until its 3D model has loaded, or for good if
   // it never does
   const [ready, setReady] = useState({});
   const handleReady = useCallback((name) => setReady((all) => ({ ...all, [name]: true })), []);
   const handleError = useCallback((name) => setReady((all) => ({ ...all, [name]: false })), []);
-  const show3D = isNear && !plainVisuals;
+  const show3D = isNear && !smallScreen && (!reducedMotion || optedIn);
 
   useGSAP(
     () => {
@@ -39,40 +54,68 @@ const TechStack = () => {
   );
 
   const startDrag = (index) => (e) => {
+    if (!show3D) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current[index].active = true;
+    Object.assign(dragRef.current[index], {
+      active: true,
+      speed: 0,
+      x: e.clientX,
+      y: e.clientY,
+      time: e.timeStamp,
+    });
   };
   const moveDrag = (index) => (e) => {
     const turn = dragRef.current[index];
-    if (turn.active) turn.target += e.movementX * 0.015;
+    if (!turn.active) return;
+    const yawStep = (e.clientX - turn.x) * DRAG_SPEED;
+    const seconds = Math.max(e.timeStamp - turn.time, 8) / 1000;
+    turn.yaw += yawStep;
+    turn.pitch = gsap.utils.clamp(
+      -MAX_PITCH,
+      MAX_PITCH,
+      turn.pitch + (e.clientY - turn.y) * DRAG_SPEED
+    );
+    turn.speed = gsap.utils.clamp(-12, 12, turn.speed * 0.6 + (yawStep / seconds) * 0.4);
+    Object.assign(turn, { x: e.clientX, y: e.clientY, time: e.timeStamp });
   };
-  const endDrag = (index) => () => {
-    dragRef.current[index].active = false;
+  const endDrag = (index) => (e) => {
+    const turn = dragRef.current[index];
+    // no throw if the pointer was held still before letting go
+    if (e.timeStamp - turn.time > 80) turn.speed = 0;
+    turn.active = false;
   };
 
   return (
     <section ref={sectionRef} id="skills" className="flex-center section-padding">
       <div className="w-full h-full md:px-10">
         <TitleHeader title="Technical Skills" sub="What I build with" />
+        {reducedMotion && !smallScreen && !optedIn && (
+          <div className="mt-8 flex justify-center">
+            <button type="button" className="btn btn-secondary" onClick={() => setOptedIn(true)}>
+              Show 3D models
+            </button>
+          </div>
+        )}
         <div ref={gridRef} className="tech-models">
           <ul className="tech-grid">
-            {technologies.map(({ name, icon }, index) => (
+            {technologies.map(({ name, icon, inkColored }, index) => (
               <li
                 key={name}
-                className={`tech-card card-border group ${show3D ? "interactive" : ""}`}
+                className={`tech-card card-border spotlight group ${show3D ? "interactive" : ""}`}
                 onPointerDown={startDrag(index)}
                 onPointerMove={moveDrag(index)}
                 onPointerUp={endDrag(index)}
                 onPointerCancel={endDrag(index)}
               >
                 <div className="tech-card-animated-bg" />
+                <p className="tech-hint" aria-hidden="true">Drag to rotate</p>
                 <div className="tech-card-content">
                   <div ref={slotRefs[index]} className="tech-visual">
                     <img
                       src={icon}
                       alt=""
                       draggable="false"
-                      className={show3D && ready[name] ? "opacity-0" : ""}
+                      className={`${inkColored ? "ink-icon" : ""} ${show3D && ready[name] ? "opacity-0" : ""}`}
                     />
                   </div>
                   <h3>{name}</h3>
@@ -87,6 +130,9 @@ const TechStack = () => {
                   technologies={technologies}
                   slotRefs={slotRefs}
                   drag={dragRef}
+                  onLight={theme === "light"}
+                  ink={theme === "light" ? "#0f172a" : "#ffffff"}
+                  still={reducedMotion}
                   onReady={handleReady}
                   onError={handleError}
                 />
@@ -95,7 +141,7 @@ const TechStack = () => {
           )}
         </div>
 
-        <dl className="tech-pills card-border">
+        <dl className="tech-pills card-border spotlight relative">
           {skillGroups.map(({ name, skills }) => (
             <div key={name}>
               <dt>{name}</dt>

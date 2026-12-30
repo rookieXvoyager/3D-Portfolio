@@ -1,41 +1,50 @@
-import { lazy, useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
+import { lazy, useState } from "react";
 
 import TitleHeader from "../components/TitleHeader";
+import CopyEmailButton from "../components/CopyEmailButton";
 import ContactCard from "../components/ContactCard";
 import SceneBoundary from "../components/SceneBoundary";
 import useInView from "../hooks/useInView";
-import usePlainVisuals from "../hooks/usePlainVisuals";
+import { usePlainVisuals } from "../hooks/useVisualPreferences";
 import { profile } from "../constants";
 
 const ContactExperience = lazy(() =>
   import("../components/Models/Contact/ContactExperience")
 );
 
-const emailConfig = {
-  serviceId: import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-  templateId: import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
-  publicKey: import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY,
+const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+const emptyForm = { name: "", email: "", message: "", botcheck: false };
+
+const sendMessage = async ({ name, email, message, botcheck }) => {
+  const response = await fetch("https://api.web3forms.com/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      access_key: ACCESS_KEY,
+      subject: `Portfolio message from ${name}`,
+      from_name: `${profile.name} Portfolio`,
+      name,
+      email,
+      message,
+      botcheck,
+    }),
+  });
+  const result = await response.json();
+  if (!response.ok || !result.success) throw new Error(result.message || response.statusText);
 };
-const isEmailConfigured = Object.values(emailConfig).every(Boolean);
 
 const Contact = () => {
-  const formRef = useRef(null);
   const plainVisuals = usePlainVisuals();
   // the 3D scene is only downloaded once the visitor gets close to it
   const [sceneRef, isNear] = useInView({ rootMargin: "600px", once: true });
   // idle | loading | success | error | unconfigured
   const [status, setStatus] = useState("idle");
   const loading = status === "loading";
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+  const [form, setForm] = useState(emptyForm);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+    const { name, type, value, checked } = e.target;
+    setForm({ ...form, [name]: type === "checkbox" ? checked : value });
     if (!loading) setStatus("idle");
   };
 
@@ -43,26 +52,19 @@ const Contact = () => {
     e.preventDefault();
     if (loading) return;
 
-    if (!isEmailConfigured) {
-      console.error("EmailJS is not configured: set the VITE_APP_EMAILJS_* variables.");
+    if (!ACCESS_KEY) {
+      console.error("The contact form is not configured: set VITE_WEB3FORMS_ACCESS_KEY.");
       setStatus("unconfigured");
       return;
     }
 
     setStatus("loading");
-
     try {
-      await emailjs.sendForm(
-        emailConfig.serviceId,
-        emailConfig.templateId,
-        formRef.current,
-        emailConfig.publicKey
-      );
-
-      setForm({ name: "", email: "", message: "" });
+      await sendMessage(form);
+      setForm(emptyForm);
       setStatus("success");
     } catch (error) {
-      console.error("EmailJS Error:", error);
+      console.error("Web3Forms error:", error);
       setStatus("error");
     }
   };
@@ -72,13 +74,18 @@ const Contact = () => {
       <div className="w-full h-full md:px-10">
         <TitleHeader
           title="Get in Touch – Let’s Connect"
-          sub="💬 Have questions or ideas? Let’s talk! 🚀"
+          sub="Have questions or ideas?"
         />
         <div className="grid-12-cols mt-16">
           <div className="xl:col-span-5">
-            <div className="flex-center card-border rounded-xl p-5 md:p-10">
+            <div className="card-border rounded-xl p-5 md:p-10">
+              <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-6">
+                <a href={`mailto:${profile.email}`} className="flex min-h-11 items-center text-soft hover:text-ink">
+                  {profile.email}
+                </a>
+                <CopyEmailButton />
+              </div>
               <form
-                ref={formRef}
                 onSubmit={handleSubmit}
                 className="w-full flex flex-col gap-7"
               >
@@ -121,31 +128,35 @@ const Contact = () => {
                   />
                 </div>
 
-                <button type="submit" disabled={loading} className="disabled:opacity-60 disabled:pointer-events-none">
-                  <div className="cta-button group">
-                    <div className="bg-circle" />
-                    <p className="text">
-                      {loading ? "Sending..." : "Send Message"}
-                    </p>
-                    <div className="arrow-wrapper">
-                      <img src="/images/arrow-down.svg" alt="arrow" />
-                    </div>
-                  </div>
+                {/* honeypot: people never see it, so only bots tick it */}
+                <input
+                  type="checkbox"
+                  name="botcheck"
+                  className="hidden"
+                  checked={form.botcheck}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                />
+
+                <button type="submit" disabled={loading} className="btn btn-primary min-h-12 disabled:opacity-60">
+                  {loading ? "Sending..." : "Send Message"}
                 </button>
 
                 <div aria-live="polite">
                   {loading && (
-                    <p className="form-status border-blue-50 text-white-50">
+                    <p className="form-status border-muted text-soft">
                       Sending your message...
                     </p>
                   )}
                   {status === "success" && (
-                    <p className="form-status border-emerald-500 text-emerald-300">
+                    <p className="form-status border-success text-success">
                       Thanks! Your message was sent. I’ll get back to you soon.
                     </p>
                   )}
                   {(status === "error" || status === "unconfigured") && (
-                    <p className="form-status border-red-500 text-red-300">
+                    <p className="form-status border-danger text-danger">
                       {status === "error"
                         ? "Your message couldn’t be sent. Please try again, or email me at "
                         : "The contact form isn’t available right now. Please email me at "}

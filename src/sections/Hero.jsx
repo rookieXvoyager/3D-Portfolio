@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 import { profile, words } from '../constants'
-import Button from '../components/Button'
+import Icon from '../components/Icon'
 import SceneBoundary from '../components/SceneBoundary'
 import { gsap, useGSAP } from '../lib/gsap'
 import AnimatedCounter from '../components/AnimatedCounter';
@@ -27,14 +27,6 @@ const Hero = () => {
   return (
     <div>
       <section id ="hero" className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-  <img
-    src="/images/bg.png"
-    alt="background"
-    className="w-full h-full object-cover"
-  />
-</div>
-
         <div className="hero-layout">
             {/* {left : herocontent} */
                 <header className='flex flex-col justify-center w-full min-w-0'>
@@ -46,7 +38,7 @@ const Hero = () => {
                                         {words.map((word, index)=>
                                         (<span key={`${word.text}-${index}`} className='flex items-center md:gap-3 gap-1 pb-2'>
                                             <img src={word.imgPath} alt={word.text}
-                                            className='xl:size-12 md:size-10 size-7 md:p-1 p-1 rounded-full bg-white-50' />
+                                            className='xl:size-12 md:size-10 size-7 md:p-1 p-1 rounded-full bg-[#d9ecff]' />
                                             <span>{word.text}</span>
                                         </span>
 
@@ -56,14 +48,22 @@ const Hero = () => {
                             </h1>
                             <h1>into Real Projects</h1>
                             <h1>that Deliver Results</h1>
-                            <p className='text-white-50 text-base md:text-xl max-w-xl my-4 relative z-10 pointer-events-none'>
+                            <p className='text-soft text-base md:text-xl max-w-xl my-4 relative z-10 pointer-events-none'>
                                 I'm {profile.name}, a {profile.role} in {profile.location} (B.Tech CSE '27). I build multi-agent LLM systems, full-stack web platforms and ML microservices.
                             </p>
-                                <Button  className="md:w-80 md:h-16 w-60 h-12"
-                                href="#work"
-                                text="See my work"/>
-
-
+                            <div className="hero-actions">
+                                <a href="#work" className="btn btn-primary">
+                                    See My Work <Icon name="arrowDown" className="size-4"/>
+                                </a>
+                                <div className="flex">
+                                    <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="btn btn-secondary rounded-r-none">
+                                        Resume
+                                    </a>
+                                    <a href={profile.resumeUrl} download className="btn btn-secondary rounded-l-none -ml-px" aria-label="Download resume">
+                                        <Icon name="download" className="size-4"/>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </header>

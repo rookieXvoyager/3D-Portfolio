@@ -74,14 +74,14 @@ const EducationSection = () => {
                 </div>
                 <div className="timeline-score">
                   <p className="text-3xl md:text-5xl font-bold">{score}</p>
-                  <p className="mt-1 text-white-50">{scoreLabel}</p>
+                  <p className="mt-1 text-soft">{scoreLabel}</p>
                 </div>
                 <div className="timeline-card card-border">
-                  <p className="text-sm text-blue-50">{date}</p>
+                  <p className="text-sm text-muted">{date}</p>
                   <h3 className="mt-2 text-xl md:text-2xl font-semibold">{school}</h3>
-                  <p className="mt-1 text-white-50 md:text-lg">{degree}</p>
+                  <p className="mt-1 text-soft md:text-lg">{degree}</p>
                   {highlights && (
-                    <ul className="mt-4 list-disc ms-5 space-y-2 text-white-50">
+                    <ul className="mt-4 list-disc ms-5 space-y-2 text-soft">
                       {highlights.map((highlight) => (
                         <li key={highlight}>{highlight}</li>
                       ))}
@@ -103,7 +103,7 @@ const EducationSection = () => {
                     <a href={url} target="_blank" rel="noreferrer" className="credential-link">
                       <span className="min-w-0">
                         <span className="block font-medium">{title}</span>
-                        <span className="block mt-0.5 text-sm text-white-50">{detail}</span>
+                        <span className="block mt-0.5 text-sm text-soft">{detail}</span>
                       </span>
                       <span aria-hidden="true">↗</span>
                     </a>
