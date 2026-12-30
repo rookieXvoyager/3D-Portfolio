@@ -6,4 +6,7 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
+// text can reflow when the web font arrives, which moves every trigger point
+document.fonts?.ready.then(() => ScrollTrigger.refresh());
+
 export { gsap, useGSAP };

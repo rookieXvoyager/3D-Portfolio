@@ -11,8 +11,8 @@ const navLinks = [
     link: "#work",
   },
   {
-    name: "Credentials",
-    link: "#credentials",
+    name: "Education",
+    link: "#education",
   },
   {
     name: "Skills",
@@ -54,19 +54,61 @@ const focusAreas = [
   },
 ];
 
+// Shown as 3D models, with `icon` as the flat fallback
+const technologies = [
+  {
+    name: "React",
+    icon: "/images/logos/react.png",
+    modelPath: "/models/react_logo-transformed.glb",
+    rotation: [0, 0, 0],
+  },
+  {
+    name: "Python",
+    icon: "/images/logos/python.svg",
+    modelPath: "/models/python-transformed.glb",
+    rotation: [0, 0, 0],
+  },
+  {
+    name: "Java",
+    icon: "/images/logos/java.svg",
+    modelPath: "/models/java-transformed.glb",
+    rotation: [0, 0, 0],
+  },
+  {
+    name: "Node.js",
+    icon: "/images/logos/node.png",
+    modelPath: "/models/node-transformed.glb",
+    rotation: [0, -Math.PI / 2, 0],
+  },
+  {
+    name: "Three.js",
+    icon: "/images/logos/three.png",
+    modelPath: "/models/three.js-transformed.glb",
+    rotation: [0, 0, 0],
+    color: "white",
+  },
+  {
+    name: "Git",
+    icon: "/images/logos/git.svg",
+    modelPath: "/models/git-svg-transformed.glb",
+    rotation: [0, -Math.PI / 4, 0],
+  },
+];
+
+// The rest of the stack, listed under the 3D cards
 const skillGroups = [
-  { name: "Languages", skills: ["Java", "Python", "TypeScript", "JavaScript"] },
+  { name: "Languages", skills: ["TypeScript", "JavaScript"] },
   {
     name: "Web & APIs",
-    skills: ["React", "Next.js", "FastAPI", "Express.js", "Vite", "Tailwind CSS", "WebSockets"],
+    skills: ["Next.js", "FastAPI", "Express.js", "WebSockets", "Vite", "Tailwind CSS"],
   },
   {
     name: "AI / ML",
     skills: [
-      "LLM Orchestration (Gemini, Groq)",
-      "Prompt Engineering",
       "TensorFlow",
       "Keras",
+      "LLM Orchestration (Gemini, Groq)",
+      "Prompt Engineering",
       "Zero-Shot NLP",
       "spaCy NER",
     ],
@@ -75,7 +117,7 @@ const skillGroups = [
     name: "Databases",
     skills: ["PostgreSQL", "Prisma ORM", "MySQL", "Firebase (Auth, Cloud Firestore)"],
   },
-  { name: "DevOps & Tools", skills: ["Docker", "Git", "GitHub", "Caddy", "Vitest"] },
+  { name: "DevOps & Tools", skills: ["Docker", "GitHub", "Caddy", "Vitest"] },
   {
     name: "Core CS",
     skills: [
@@ -86,48 +128,59 @@ const skillGroups = [
   },
 ];
 
-const credentialGroups = [
+const education = [
   {
-    name: "Education",
-    items: [
-      {
-        title: "B.Tech in Computer Science & Engineering",
-        detail: "Institute of Aeronautical Engineering (IARE), Hyderabad. CGPA: 9.05/10.0 (up to Semester VI)",
-        date: "Expected June 2027",
-      },
+    school: "Institute of Aeronautical Engineering (IARE), Hyderabad",
+    degree: "B.Tech in Computer Science and Engineering",
+    date: "Expected June 2027",
+    score: "9.05/10.0",
+    scoreLabel: "CGPA (up to Semester VI)",
+    highlights: [
+      "Awarded 2nd highest academic rank in Semester II with 9.55 SGPA (Apr 2025)",
+      "Core focus in DSA, OOP, DBMS, full-stack systems, and AI/ML",
     ],
   },
+  {
+    school: "Narayana Junior College, Hyderabad",
+    degree: "Intermediate (MPC)",
+    date: "June 2022",
+    score: "98.00%",
+    scoreLabel: "Percentage",
+  },
+  {
+    school: "Dwaraka High School, Hyderabad",
+    degree: "Secondary Schooling",
+    date: "June 2020",
+    score: "10.0/10.0",
+    scoreLabel: "GPA",
+    highlights: ["Best Student of the Year Award (Feb 2020)"],
+  },
+];
+
+const credentialGroups = [
   {
     name: "Certifications",
     items: [
       {
         title: "SAP Certified – Joule Studio Developer",
-        detail: "SAP",
-        date: "Dec 2026",
+        detail: "Dec 2026",
         url: "https://www.credly.com/badges/d3a9c001-0976-49e1-84e3-dc3bb2ff0ba3",
       },
       {
-        title: "OCI 2025 Certified AI Foundations Associate",
-        detail: "Oracle Cloud Infrastructure",
-        date: "Oct 2025",
+        title: "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
+        detail: "Oct 2025",
         url: "https://catalog-education.oracle.com/pls/certview/sharebadge?id=45244C21D1D9A788081A0A3BAE2FBF736E06E1C1CD5E9C2C2BDA34E3C7E91A99",
       },
       {
-        title: "Database Management Systems",
-        detail: "NPTEL",
-        date: "Apr 2025",
+        title: "Database Management Systems — NPTEL",
+        detail: "Apr 2025",
         url: "https://drive.google.com/file/d/1y_qa6WLtYE1NJ7IkgCAQ6IVoAF6mpaly/view?usp=sharing",
       },
     ],
   },
   {
-    name: "Achievements",
+    name: "Coding Profiles",
     items: [
-      {
-        title: "2nd Highest Academic Rank, Semester II",
-        detail: "SGPA 9.55 at IARE",
-        date: "Apr 2025",
-      },
       {
         title: "LeetCode",
         detail: "257 problems solved, 100 Days Badge 2025",
@@ -268,7 +321,9 @@ export {
   words,
   focusAreas,
   counterItems,
+  technologies,
   skillGroups,
+  education,
   credentialGroups,
   projects,
   socialLinks,

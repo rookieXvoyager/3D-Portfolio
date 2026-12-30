@@ -10,7 +10,7 @@ const hasWebGL = () => {
   return webGLSupport;
 };
 
-class ErrorBoundary extends Component {
+export class ErrorBoundary extends Component {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -19,6 +19,7 @@ class ErrorBoundary extends Component {
 
   componentDidCatch(error) {
     console.error("3D scene failed to load:", error);
+    this.props.onError?.(error);
   }
 
   render() {

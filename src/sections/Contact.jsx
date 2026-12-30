@@ -1,11 +1,11 @@
 import { lazy, useRef, useState } from "react";
-import { useMediaQuery } from "react-responsive";
 import emailjs from "@emailjs/browser";
 
 import TitleHeader from "../components/TitleHeader";
 import ContactCard from "../components/ContactCard";
 import SceneBoundary from "../components/SceneBoundary";
 import useInView from "../hooks/useInView";
+import usePlainVisuals from "../hooks/usePlainVisuals";
 import { profile } from "../constants";
 
 const ContactExperience = lazy(() =>
@@ -21,10 +21,7 @@ const isEmailConfigured = Object.values(emailConfig).every(Boolean);
 
 const Contact = () => {
   const formRef = useRef(null);
-  // small screens and reduced motion get a plain contact card instead of 3D
-  const showCard = useMediaQuery({
-    query: "(max-width: 767px), (prefers-reduced-motion: reduce)",
-  });
+  const plainVisuals = usePlainVisuals();
   // the 3D scene is only downloaded once the visitor gets close to it
   const [sceneRef, isNear] = useInView({ rootMargin: "600px", once: true });
   // idle | loading | success | error | unconfigured
@@ -72,14 +69,14 @@ const Contact = () => {
 
   return (
     <section id="contact" className="flex-center section-padding">
-      <div className="w-full h-full md:px-10 px-5">
+      <div className="w-full h-full md:px-10">
         <TitleHeader
           title="Get in Touch – Let’s Connect"
           sub="💬 Have questions or ideas? Let’s talk! 🚀"
         />
         <div className="grid-12-cols mt-16">
           <div className="xl:col-span-5">
-            <div className="flex-center card-border rounded-xl p-10">
+            <div className="flex-center card-border rounded-xl p-5 md:p-10">
               <form
                 ref={formRef}
                 onSubmit={handleSubmit}
@@ -160,7 +157,7 @@ const Contact = () => {
             </div>
           </div>
           <div ref={sceneRef} className="xl:col-span-7 md:min-h-96">
-            {showCard ? (
+            {plainVisuals ? (
               <ContactCard />
             ) : (
               <div className="relative w-full h-full min-h-96 rounded-3xl overflow-hidden">

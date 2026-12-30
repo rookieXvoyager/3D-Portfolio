@@ -130,24 +130,28 @@ section {
     }
 
     .logo {
-      @apply text-white-50 text-xl md:text-2xl font-semibold transition-transform duration-300 hover:scale-105;
+      @apply flex items-center min-h-11 text-white-50 text-xl md:text-2xl font-semibold transition-transform duration-300 hover:scale-105;
     }
 
     nav.desktop {
       @apply hidden lg:flex items-center;
 
       ul {
-        @apply flex space-x-8;
+        @apply flex space-x-7;
 
         li {
           @apply text-white-50 relative;
+
+          a {
+            @apply flex items-center justify-center min-h-11 min-w-11;
+          }
 
           span {
             @apply transition-colors duration-300 hover:text-white;
           }
 
           .underline {
-            @apply absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all duration-300 group-hover:w-full;
+            @apply absolute bottom-1 left-0 w-0 h-0.5 bg-white transition-all duration-300 group-hover:w-full;
           }
         }
       }
@@ -157,7 +161,7 @@ section {
       @apply hidden lg:flex;
 
       .inner {
-        @apply px-5 py-2 rounded-lg bg-white text-black group-hover:bg-black-50 transition-colors duration-300;
+        @apply px-5 min-h-11 rounded-lg bg-white text-black group-hover:bg-black-50 transition-colors duration-300;
 
         span {
           @apply group-hover:text-white transition-colors duration-300;
@@ -167,7 +171,7 @@ section {
   }
 
   .menu-toggle {
-    @apply lg:hidden flex flex-col justify-center items-center gap-1.5 size-10 -mr-2 cursor-pointer;
+    @apply lg:hidden flex flex-col justify-center items-center gap-1.5 size-11 -mr-2.5 cursor-pointer;
 
     span {
       @apply block w-6 h-0.5 rounded-full bg-white transition-all duration-300;
@@ -244,7 +248,7 @@ section {
   }
 
   .project-details {
-    @apply rounded-lg bg-white px-4 py-2 font-medium text-black cursor-pointer transition-colors duration-300 hover:bg-white-50;
+    @apply min-h-11 rounded-lg bg-white px-4 py-2 font-medium text-black cursor-pointer transition-colors duration-300 hover:bg-white-50;
 
     /* stretch the button over the card, so clicking anywhere opens the case study */
     &::after {
@@ -253,7 +257,7 @@ section {
   }
 
   .project-link {
-    @apply relative z-10 inline-flex items-center gap-2 rounded-lg border border-blue-100 px-4 py-2 font-medium text-white-50 transition-colors duration-300 hover:border-blue-50 hover:text-white;
+    @apply relative z-10 inline-flex min-h-11 items-center gap-2 rounded-lg border border-blue-100 px-4 py-2 font-medium text-white-50 transition-colors duration-300 hover:border-blue-50 hover:text-white;
   }
 
   .project-modal {
@@ -280,7 +284,7 @@ section {
     }
 
     .modal-close {
-      @apply flex-none size-10 rounded-lg border border-blue-100 bg-black-100 cursor-pointer transition-colors duration-300 hover:border-blue-50;
+      @apply flex-none size-11 rounded-lg border border-blue-100 bg-black-100 cursor-pointer transition-colors duration-300 hover:border-blue-50;
     }
   }
 
@@ -316,12 +320,82 @@ section {
     @apply border border-black-50 bg-black-100;
   }
 
+  /* Education timeline: the track runs through the centers of the nodes */
+  .timeline {
+    --node: 2.5rem;
+    @apply relative mt-16 md:mt-24;
+
+    @variant md {
+      --node: 4rem;
+    }
+  }
+
+  .timeline-track {
+    @apply absolute inset-y-0 w-1 -translate-x-1/2 rounded-full bg-black-200;
+    left: calc(var(--node) / 2);
+
+    @variant lg {
+      left: 30%;
+    }
+  }
+
+  .timeline-progress {
+    @apply size-full origin-top rounded-full;
+    background: linear-gradient(#62e0ff, #52aeff 40%, #fd5c79 75%, #6d45ce);
+    box-shadow: 0 0 16px 1px #52aeff99;
+  }
+
+  .timeline-head {
+    @apply absolute left-1/2 top-full size-3 -translate-1/2 rounded-full bg-white;
+    box-shadow: 0 0 20px 6px #62e0ffcc;
+  }
+
+  .timeline-item {
+    @apply relative grid gap-x-5 md:gap-x-10 gap-y-4 items-start;
+    grid-template-columns: var(--node) minmax(0, 1fr);
+
+    @variant lg {
+      grid-template-columns: calc(30% - var(--node) / 2) var(--node) minmax(0, 1fr);
+      column-gap: 0;
+    }
+  }
+
+  .timeline-node {
+    @apply row-span-2 lg:row-span-1 lg:col-start-2 lg:row-start-1 relative z-10 flex justify-center items-center rounded-full border border-blue-50 bg-black-100 text-white-50;
+    width: var(--node);
+    height: var(--node);
+  }
+
+  .timeline-score {
+    @apply lg:col-start-1 lg:row-start-1 lg:pr-10 lg:text-right;
+  }
+
+  .timeline-card {
+    @apply min-w-0 rounded-xl p-5 md:p-8 lg:col-start-3 lg:row-start-1 lg:ml-10;
+  }
+
+  .credential-link {
+    @apply flex min-h-11 items-center justify-between gap-4 rounded-lg border border-blue-100 px-4 py-3 transition-colors duration-300 hover:border-blue-50;
+  }
+
+  .tech-models {
+    @apply relative mt-16;
+  }
+
+  .tech-canvas {
+    @apply absolute inset-0 z-20 pointer-events-none;
+  }
+
   .tech-grid {
-    @apply grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mt-16;
+    @apply grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6;
   }
 
   .tech-card {
-    @apply relative overflow-hidden rounded-xl;
+    @apply relative overflow-hidden rounded-xl select-none;
+
+    &.interactive {
+      @apply cursor-grab active:cursor-grabbing touch-pan-y;
+    }
   }
 
   .tech-card-animated-bg {
@@ -329,7 +403,27 @@ section {
   }
 
   .tech-card-content {
-    @apply relative z-10 flex flex-col gap-5 p-6 md:p-8;
+    @apply relative z-10 flex flex-col items-center gap-4 p-4 md:py-6;
+
+    h3 {
+      @apply font-semibold md:text-lg text-white-50;
+    }
+  }
+
+  .tech-visual {
+    @apply flex justify-center items-center w-full h-24 md:h-36;
+
+    img {
+      @apply size-14 md:size-20 object-contain transition-opacity duration-500;
+    }
+  }
+
+  .tech-pills {
+    @apply mt-6 rounded-xl p-5 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-5;
+
+    dt {
+      @apply mb-2 text-sm font-medium text-blue-50;
+    }
   }
 
   form {
@@ -374,7 +468,7 @@ section {
       @apply flex items-center justify-center gap-5;
 
       .icon {
-        @apply border border-black-50 bg-black-100 flex justify-center items-center rounded-xl size-10 md:size-12 cursor-pointer transition-all duration-500 hover:bg-black-50;
+        @apply border border-black-50 bg-black-100 flex justify-center items-center rounded-xl size-11 md:size-12 cursor-pointer transition-all duration-500 hover:bg-black-50;
       }
 
     }
