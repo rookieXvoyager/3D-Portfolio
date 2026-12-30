@@ -1,78 +1,71 @@
-import React from 'react'
-import {useRef} from 'react';
-// adding animations to each project section using psap
-import {gsap} from 'gsap';
-import {ScrollTrigger} from 'gsap/ScrollTrigger';
-import {useGSAP} from '@gsap/react';
-gsap.registerPlugin(ScrollTrigger);
+import { useRef, useState } from "react";
+import { gsap, useGSAP } from "../lib/gsap";
+import { projects } from "../constants";
+import ProjectPreview from "../components/ProjectPreview";
+import ProjectLinks from "../components/ProjectLinks";
+import ProjectModal from "../components/ProjectModal";
 
 const ShowCaseSection = () => {
-    const sectionRef= useRef(null);
-    const project1Ref =useRef(null);
-    const project2Ref =useRef(null);
-    const project3Ref =useRef(null);
-    
-    // using USEGSAP hook to apply animations
-    useGSAP(()=>{
-        const projects =[project1Ref.current,project2Ref.current, project3Ref.current]
-    projects.forEach((card, index)=>{
-            gsap.fromTo(
-                card,
-                {
-                    y:50,opacity:0
-                },
-                {y:0, opacity:1,duration:1, delay:(0.3)*(index+1),
-                    scrollTrigger:{
-                        trigger:card,
-                        start:'top bottom-=100',
+  const sectionRef = useRef(null);
+  const [activeProject, setActiveProject] = useState(null);
 
-                    }
-                }
-            )
-    })
-    gsap.fromTo(sectionRef.current,{opacity:0},{opacity:1, duration:1.5});
-    }
-    ,[]);
-    return (
+  useGSAP(
+    () => {
+      gsap.utils.toArray(".project-card").forEach((card) => {
+        gsap.from(card, {
+          y: 50,
+          opacity: 0,
+          duration: 1,
+          scrollTrigger: { trigger: card, start: "top bottom-=100" },
+        });
+      });
+    },
+    { scope: sectionRef }
+  );
 
-    <section ref ={sectionRef} id="work" className="app-showcase">
-        <div className="w-full">
-            <div className="showcaselayout">
-                {/* {LEFT SIDE} */
-                    <div className="first-project-wrapper" ref ={project1Ref}>
-                        <div className="image-wrapper">
-                            <img src="/images/project1.png" alt="EcoHaul sustainable waste management system"/>
-                        </div>
-                        <div className="text-content">
-                            <h2>EcoHaul - Sustainable Waste Management & Segregation System</h2>
-                            <p className='text-white-50 md:text-xl'>
-                                A full-stack platform for AI-assisted waste classification, blockchain-backed transparency, RBAC, rewards, and data-driven environmental analytics.
-                            </p>
-                        </div>
-                    </div>
-                }
-                {/* {RIGHT SIDE} */
-                <div className="project-list-wrapper overflow-hidden">
-                    <div className="project" ref={project2Ref}>
-                        <div className='image-wrapper bg-[#ffefdb]'>
-                            <img src='/images/project2.png' alt='Library Management Platform'/>
-                        </div>
-                        <h2>Library Management Platform</h2>
-                    </div>
-
-                     <div className="project" ref={project3Ref}>
-                        <div className='image-wrapper bg-[#ffe7eb]'>
-                            <img src='/images/project3.png' alt='YC Directory'/>
-                        </div>
-                        <h2>YC Directory - A Project Showcase application</h2>
-                    </div>
-                </div>
-                }
+  return (
+    <section ref={sectionRef} id="work" className="app-showcase">
+      <h2 className="sr-only">Projects</h2>
+      <div className="project-grid">
+        {projects.map((project) => (
+          <article
+            key={project.id}
+            className={`project-card card-border ${project.featured ? "featured" : ""}`}
+          >
+            <ProjectPreview project={project} />
+            <div className="project-content">
+              <p className="text-sm text-blue-50">{project.period}</p>
+              <h3>
+                {project.title} <span className="font-normal text-white-50">— {project.tagline}</span>
+              </h3>
+              <p className="text-white-50">{project.summary}</p>
+              <ul className="flex flex-wrap gap-2">
+                {project.tags.map((tag) => (
+                  <li key={tag} className="tag">{tag}</li>
+                ))}
+              </ul>
+              <div className="mt-auto pt-2 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  className="project-details"
+                  aria-haspopup="dialog"
+                  onClick={() => setActiveProject(project)}
+                >
+                  View Details / Architecture
+                  <span className="sr-only"> for {project.title}</span>
+                </button>
+                <ProjectLinks project={project} />
+              </div>
             </div>
-        </div>
-      
-    </section>
-  )
-}
+          </article>
+        ))}
+      </div>
 
-export default ShowCaseSection
+      {activeProject && (
+        <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
+      )}
+    </section>
+  );
+};
+
+export default ShowCaseSection;

@@ -1,59 +1,47 @@
-import React from 'react'
-import TitleHeader from '../components/TitleHeader'
-import { techStackIcons, techStackImgs } from '../constants'
-import TechIcon from '../components/Models/TechLogos/TechIcon'
-import { useGSAP } from '@gsap/react'
-import {gsap }from 'gsap'
+import { useRef } from "react";
+import { gsap, useGSAP } from "../lib/gsap";
+import TitleHeader from "../components/TitleHeader";
+import { skillGroups } from "../constants";
+
 const TechStack = () => {
-  useGSAP(()=>{
-    gsap.fromTo('.tech-card',{y:50, opacity :0}, {y:0, opacity:1, duration:1, ease:'power2.inOut', stagger:0.2,
-      scrollTrigger:{
-        trigger:'#skills',
-        start:'top center'
-      }
-    })
-  })
+  const sectionRef = useRef(null);
+
+  useGSAP(
+    () => {
+      gsap.from(".tech-card", {
+        y: 50,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power2.out",
+        stagger: 0.1,
+        scrollTrigger: { trigger: ".tech-grid", start: "top 80%" },
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <div id ="skills" className='flex-center section-padding'>
-      <div className='w-full h-full md:px-10 px-5'>
-        <TitleHeader
-        title="My Preferred Tech Stack"
-        sub="🤝The Skills I bring to the table"
-        />
+    <section ref={sectionRef} id="skills" className="flex-center section-padding">
+      <div className="w-full h-full md:px-10">
+        <TitleHeader title="Technical Skills" sub="What I build with" />
         <div className="tech-grid">
-            {techStackIcons.map((icon)=>(
-                <div key ={icon.name} className='relative card-border tech-card overflow-hidden group xl:rounded-full rounded-lg min-h-45'>
-
-                    <div className='tech-card-animated-bg'/>
-                    <div className="tech-card-content">
-                        <div className="tech-icon-wrapper">
-                            <TechIcon model={icon}/>
-                        </div>
-                        <div className="padding-x w-full">
-                            <p>{icon.name}</p>
-                        </div>
-                    </div>
-                </div>
-            ))}
-            {techStackImgs.map((icon)=>(
-              <div key={icon.name} className="relative card-border tech-card overflow-hidden group xl:rounded-full rounded-lg min-h-45">
-                <div className="tech-card-animated-bg">
-                  <div className="tech-card-content">
-                    <div className="tech-icon-wrapper">
-                      <img src={icon.imgPath} alt={icon.name} />
-
-                    </div>
-                    <div className="padding-x w-full">
-                      <p>{icon.name}</p>
-                    </div>
-                  </div>
-                </div>
+          {skillGroups.map(({ name, skills }) => (
+            <div key={name} className="tech-card card-border group">
+              <div className="tech-card-animated-bg" />
+              <div className="tech-card-content">
+                <h3 className="text-xl font-semibold">{name}</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {skills.map((skill) => (
+                    <li key={skill} className="tag">{skill}</li>
+                  ))}
+                </ul>
               </div>
-            ))}
+            </div>
+          ))}
         </div>
       </div>
-    </div>
-  )
-}
+    </section>
+  );
+};
 
-export default TechStack
+export default TechStack;

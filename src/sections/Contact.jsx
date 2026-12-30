@@ -1,10 +1,16 @@
-import { useRef, useState } from "react";
+import { lazy, useRef, useState } from "react";
+import { useMediaQuery } from "react-responsive";
 import emailjs from "@emailjs/browser";
 
 import TitleHeader from "../components/TitleHeader";
-import ContactExperience from "../components/Models/Contact/ContactExperience";
+import ContactCard from "../components/ContactCard";
+import SceneBoundary from "../components/SceneBoundary";
+import useInView from "../hooks/useInView";
+import { profile } from "../constants";
 
-const CONTACT_EMAIL = "sohandhanki7730@gmail.com";
+const ContactExperience = lazy(() =>
+  import("../components/Models/Contact/ContactExperience")
+);
 
 const emailConfig = {
   serviceId: import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
@@ -15,6 +21,12 @@ const isEmailConfigured = Object.values(emailConfig).every(Boolean);
 
 const Contact = () => {
   const formRef = useRef(null);
+  // small screens and reduced motion get a plain contact card instead of 3D
+  const showCard = useMediaQuery({
+    query: "(max-width: 767px), (prefers-reduced-motion: reduce)",
+  });
+  // the 3D scene is only downloaded once the visitor gets close to it
+  const [sceneRef, isNear] = useInView({ rootMargin: "600px", once: true });
   // idle | loading | success | error | unconfigured
   const [status, setStatus] = useState("idle");
   const loading = status === "loading";
@@ -140,17 +152,27 @@ const Contact = () => {
                       {status === "error"
                         ? "Your message couldn’t be sent. Please try again, or email me at "
                         : "The contact form isn’t available right now. Please email me at "}
-                      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+                      <a href={`mailto:${profile.email}`}>{profile.email}</a>.
                     </p>
                   )}
                 </div>
               </form>
             </div>
           </div>
-          <div className="xl:col-span-7 min-h-96">
-            <div className="bg-[#cd7c2e] w-full h-full hover:cursor-grab rounded-3xl overflow-hidden">
-              <ContactExperience />
-            </div>
+          <div ref={sceneRef} className="xl:col-span-7 md:min-h-96">
+            {showCard ? (
+              <ContactCard />
+            ) : (
+              <div className="relative w-full h-full min-h-96 rounded-3xl overflow-hidden">
+                {isNear && (
+                  <SceneBoundary fallback={<ContactCard />}>
+                    <div className="absolute inset-0 bg-[#cd7c2e] hover:cursor-grab">
+                      <ContactExperience />
+                    </div>
+                  </SceneBoundary>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

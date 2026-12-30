@@ -1,24 +1,24 @@
-import React from 'react'
-import { socialImgs } from '../constants'
+import SocialIcon from '../components/SocialIcon'
+import { profile, socialLinks } from '../constants'
 
 const FooterSection = () => {
   return (
     <footer className="footer">
         <div className="footer-container">
-            <div className="flex flex-xol justify-center">
-                <a href="/">Visit my blog</a>
-
+            <div className="flex flex-col justify-center">
+                <p>{profile.role}</p>
             </div>
             <div className="socials">
-                {socialImgs.map((img)=>(
-                    <a className='icon' target='_blank' href={img.url} key={img.url}>
-                        <img src={img.imgPath}  />
+                {socialLinks.map(({name, label, url})=>(
+                    <a className='icon' key={name} href={url} aria-label={label}
+                       {...(name!=='email' && {target:'_blank', rel:'noreferrer'})}>
+                        <SocialIcon name={name}/>
                     </a>
                 ))}
             </div>
-            <div className="flex flex-col justify-center md:items-start items-center">
+            <div className="flex flex-col justify-center md:items-end items-center">
                 <p className="text-center md:text-end">
-                    ©{new Date().getFullYear() } Sohan | Software Developer. All rights reserved.
+                    ©{new Date().getFullYear() } {profile.name}. All rights reserved.
                 </p>
             </div>
         </div>

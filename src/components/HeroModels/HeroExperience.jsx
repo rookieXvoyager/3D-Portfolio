@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { OrbitControls } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
 
+import SceneCanvas from "../SceneCanvas";
 import { Room } from "./Room";
 import HeroLights from "./HeroLights";
 import FitCamera from "./FitCamera";
@@ -13,7 +13,7 @@ const POLAR_RANGE = [Math.PI / 2.6, Math.PI / 2.05];
 const AZIMUTH_RANGE = [-Math.PI / 9, Math.PI / 9];
 
 const HeroExperience = () => (
-  <Canvas camera={{ position: [0, 0, 15], fov: 35 }}>
+  <SceneCanvas camera={{ position: [0, 0, 15], fov: 35 }}>
     {/* deep blue ambient */}
     <ambientLight intensity={0.2} color="#1a1a40" />
     {/* rotate only: zoom and pan are off so the page keeps scrolling normally */}
@@ -35,7 +35,7 @@ const HeroExperience = () => (
         </group>
       </FitCamera>
     </Suspense>
-  </Canvas>
+  </SceneCanvas>
 );
 
 export default HeroExperience;

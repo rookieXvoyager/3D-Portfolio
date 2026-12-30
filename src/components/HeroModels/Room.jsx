@@ -1,6 +1,6 @@
 
 import React from 'react'
-import { useGLTF } from '@react-three/drei'
+import useGLTF from '../../lib/useModel'
 
 export function Room(props) {
   const { nodes, materials } = useGLTF('/models/optimized-room.glb')

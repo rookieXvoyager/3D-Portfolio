@@ -5,7 +5,7 @@ Files: computer-optimized.glb [486.38KB] > D:\SemVI\3dPortfolio\3d-portfolio\pub
 */
 
 import React from 'react'
-import { useGLTF } from '@react-three/drei'
+import useGLTF from '../../../lib/useModel'
 
 export function Computer(props) {
   const { nodes, materials } = useGLTF('/models/computer-optimized-transformed.glb')
